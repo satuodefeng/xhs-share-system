@@ -1,0 +1,10 @@
+#!/usr/bin/expect -f
+set timeout 15
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 "echo '=== 检查开放的端口 ===' && firewall-cmd --list-ports 2>/dev/null || iptables -L -n | grep -E '3000|80|443' && echo '' && echo '=== 从服务器内部测试3000端口 ===' && curl -s http://localhost:3000/health && echo '' && echo '=== 检查是否有域名绑定 ===' && ip addr show | grep inet"
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

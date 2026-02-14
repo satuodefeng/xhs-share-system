@@ -1,0 +1,16 @@
+#!/usr/bin/expect -f
+set timeout 20
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 {
+    echo "=== 检查签名工具类 ==="
+    cat /data/xhs-share/src/utils/signature.util.ts
+    echo ""
+    echo "=== 检查服务端签名生成 ==="
+    sed -n '125,170p' /data/xhs-share/src/services/xiaohongshu.service.ts
+}
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

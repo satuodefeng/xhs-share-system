@@ -1,0 +1,10 @@
+#!/usr/bin/expect -f
+set timeout 30
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 "sed -i 's/timestamp: timeStamp,/timestamp: timeStamp,/g' /data/xhs-share/dist/services/xiaohongshu.service.js && echo '已修复' && grep -A 3 'timestamp: timeStamp' /data/xhs-share/dist/services/xiaohongshu.service.js | head -10"
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

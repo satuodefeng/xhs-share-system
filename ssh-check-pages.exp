@@ -1,0 +1,22 @@
+#!/usr/bin/expect -f
+set timeout 15
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 {
+    echo "=== 检查前端页面文件 ==="
+    ls -la /data/xhs-share/client/
+    echo ""
+    echo "=== 检查静态文件目录 ==="
+    find /data/xhs-share -name "*.html" -o -name "index.*" 2>/dev/null
+    echo ""
+    echo "=== 检查Nginx配置（如果有）==="
+    nginx -t 2>&1 | head -5
+    echo ""
+    echo "=== 检查防火墙状态 ==="
+    firewall-cmd --list-ports 2>/dev/null || iptables -L -n | grep 3000 || echo "未找到防火墙规则"
+}
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

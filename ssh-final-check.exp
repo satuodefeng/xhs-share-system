@@ -1,0 +1,10 @@
+#!/usr/bin/expect -f
+set timeout 15
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 "echo '=== 可用的前端页面 ===' && ls -lh /data/xhs-share/client/*.html && echo '' && echo '=== 通过Nginx访问（80端口）测试 ===' && curl -s http://localhost/ | head -20"
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

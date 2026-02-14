@@ -1,0 +1,10 @@
+#!/usr/bin/expect -f
+set timeout 10
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 "echo '=== 服务器信息 ===' && hostname && uptime && echo '' && echo '=== 检查小红书相关目录 ===' && find /root -name '*小红书*' -o -name '*xiaohongshu*' 2>/dev/null | head -10 && echo '' && echo '=== 检查Node进程 ===' && ps aux | grep -E 'node|xiaohongshu' | grep -v grep && echo '' && echo '=== 检查3000端口 ===' && netstat -tlnp 2>/dev/null | grep :3000 || ss -tlnp 2>/dev/null | grep :3000"
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

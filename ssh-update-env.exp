@@ -1,0 +1,51 @@
+#!/usr/bin/expect -f
+set timeout 15
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 {
+    echo "=== 1. 备份原始 .env 文件 ==="
+    cp /data/xhs-share/.env /data/xhs-share/.env.backup.$(date +%Y%m%d_%H%M%S)
+    echo "备份完成: .env.backup.$(date +%Y%m%d_%H%M%S)"
+    echo ""
+    
+    echo "=== 2. 查看当前配置 ==="
+    grep "XHS_API_BASE" /data/xhs-share/.env
+    echo ""
+    
+    echo "=== 3. 修正 XHS_API_BASE 配置 ==="
+    sed -i 's|XHS_API_BASE=https://edith.xiaohongshu.com|XHS_API_BASE=https://edith.xiaohongshu.com|g' /data/xhs-share/.env
+    echo "配置已修正"
+    echo ""
+    
+    echo "=== 4. 验证修改结果 ==="
+    grep "XHS_API_BASE" /data/xhs-share/.env
+    echo ""
+    
+    echo "=== 5. 重启 PM2 服务 ==="
+    pm2 restart xhs-share
+    echo ""
+    
+    echo "=== 6. 等待服务启动（3秒）==="
+    sleep 3
+    echo ""
+    
+    echo "=== 7. 检查服务状态 ==="
+    pm2 list
+    echo ""
+    
+    echo "=== 8. 测试API健康检查 ==="
+    curl -s http://localhost:3000/health | python3 -m json.tool
+    echo ""
+    
+    echo "=== 9. 测试签名API ==="
+    curl -s http://localhost:3000/api/xhs/signature | python3 -m json.tool | head -15
+    echo ""
+    
+    echo "=== 10. 保存 PM2 配置 ==="
+    pm2 save
+}
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

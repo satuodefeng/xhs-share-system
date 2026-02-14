@@ -1,0 +1,10 @@
+#!/usr/bin/expect -f
+set timeout 60
+spawn bash -c "scp -o StrictHostKeyChecking=no /Users/macbook/softdata/小红书分享发布系统/dist/services/xiaohongshu.service.js root@39.102.56.249:/data/xhs-share/dist/services/xiaohongshu.service.js && ssh -o StrictHostKeyChecking=no root@39.102.56.249 'pm2 restart xhs-share && sleep 4 && curl -s http://localhost:3000/api/xhs/signature | python3 -c \"import sys, json; data=json.load(sys.stdin); print('\\n=== 修复后的签名 ==='); print(json.dumps(data, indent=2, ensure_ascii=False))\"'"
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

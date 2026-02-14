@@ -1,0 +1,10 @@
+#!/usr/bin/expect -f
+set timeout 20
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 "echo '=== 最近20行PM2日志 ===' && pm2 logs xhs-share --lines 20 --nostream"
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

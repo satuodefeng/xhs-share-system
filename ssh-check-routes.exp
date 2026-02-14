@@ -1,0 +1,19 @@
+#!/usr/bin/expect -f
+set timeout 20
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 {
+    echo "=== 检查前端API调用路径 ==="
+    grep -n "fetch.*api/xhs" /data/xhs-share/client/index-share.html
+    echo ""
+    echo "=== 检查后端路由定义 ==="
+    grep -n "router.get.*signature" /data/xhs-share/src/routes/xiaohongshu.routes.ts
+    echo ""
+    echo "=== 检查HTML表单中的封面输入框 ==="
+    grep -n "cover\|封面" /data/xhs-share/client/index-share.html | head -20
+}
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

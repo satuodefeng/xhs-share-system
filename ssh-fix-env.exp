@@ -1,0 +1,45 @@
+#!/usr/bin/expect -f
+set timeout 15
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 {
+    echo "=== 查看当前 .env 文件（十六进制查看XHS_API_BASE行）==="
+    grep -A 1 "XHS_API_BASE" /data/xhs-share/.env | xxd | head -3
+    echo ""
+    
+    echo "=== 使用 cat 直接重写 .env 文件 ==="
+    cat > /data/xhs-share/.env << 'ENVEOF'
+# 小红书应用配置
+XHS_APP_KEY=red.6Yo5YceZb7rJf23P
+XHS_APP_SECRET=d583d999f539bd9d1c5c62c9048328e2
+
+# 服务器配置
+PORT=3000
+
+# 小红书API地址（注意：xiaohongshu 中有2个h）
+XHS_API_BASE=https://edith.xiaohongshu.com
+ENVEOF
+    echo "配置文件已重写"
+    echo ""
+    
+    echo "=== 验证新配置 ==="
+    cat /data/xhs-share/.env
+    echo ""
+    
+    echo "=== 测试URL格式 ==="
+    grep "XHS_API_BASE" /data/xhs-share/.env | grep -o "https://[^ ]*"
+    echo ""
+    
+    echo "=== 重启服务 ==="
+    pm2 restart xhs-share
+    sleep 3
+    echo ""
+    
+    echo "=== 测试API ==="
+    curl -s http://localhost:3000/api/xhs/signature | python3 -c "import sys, json; data=json.load(sys.stdin); print('✅ 成功' if data.get('success') else '❌ 失败')"
+}
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

@@ -1,0 +1,32 @@
+#!/usr/bin/expect -f
+set timeout 30
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 "head -147 /data/xhs-share/dist/services/xiaohongshu.service.js && tail -n +3 > /tmp/new-part.txt && cat >> /tmp/new-part.txt << 'REWRITE'
+
+        // 生成签名参数
+        const nonce = SignatureUtil_1.SignatureUtil.generateNonce();
+        const timeStamp = SignatureUtil_1.SignatureUtil.getTimestamp();
+
+        // 第二次加签：使用 access_token 作为密钥
+        // 重要：签名时使用 timestamp 作为参数名（与传递给SDK的参数名保持一致）
+        const signature = SignatureUtil_1.SignatureUtil.generateSignature(
+          {
+            appKey: this.appKey,
+            nonce,
+            timestamp: timeStamp,  // 参数名改为 timestamp
+          },
+          access_token
+        );
+REWRITE
+
+  sed -i '141,147d' /data/xhs-share/dist/services/xiaohongshu.service.js
+  sed -i '140r /tmp/new-part.txt' /data/xhs-share/dist/services/xiaohongshu.service.js
+  echo '=== 验证修改 ==='
+  sed -n '140,147p' /data/xhs-share/dist/services/xiaohongshu.service.js
+}
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

@@ -1,0 +1,10 @@
+#!/usr/bin/expect -f
+set timeout 20
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 "cp /data/xhs-share/client/index-share.html /data/xhs-share/client/index-share.html.bak && pm2 restart xhs-share && sleep 3 && pm2 list"
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

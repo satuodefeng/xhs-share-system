@@ -1,0 +1,24 @@
+#!/usr/bin/expect -f
+set timeout 15
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 {
+    echo "=== 检查服务端API路径配置 ==="
+    grep -n "api/sns" /data/xhs-share/src/services/xiaohongshu.service.ts 2>/dev/null || \
+    grep -n "api/sns" /data/xhs-share/dist/services/xiaohongshu.service.js 2>/dev/null || \
+    echo "未找到相关配置"
+    echo ""
+    echo "=== 检查服务端环境变量（XHS_API_BASE）==="
+    grep "XHS_API_BASE" /data/xhs-share/.env
+    echo ""
+    echo "=== 直接测试服务器API ==="
+    curl -s http://localhost:3000/health | head -5
+    echo ""
+    echo "=== 测试服务器签名API ==="
+    curl -s http://localhost:3000/api/xhs/signature | python3 -m json.tool 2>/dev/null | head -20
+}
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

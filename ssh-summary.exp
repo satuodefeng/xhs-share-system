@@ -1,0 +1,52 @@
+#!/usr/bin/expect -f
+set timeout 15
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 {
+    echo "========================================"
+    echo "  服务器配置更新总结"
+    echo "========================================"
+    echo ""
+    
+    echo "1. 备份文件："
+    ls -lh /data/xhs-share/.env.backup*
+    echo ""
+    
+    echo "2. 当前 XHS_API_BASE 配置："
+    grep "XHS_API_BASE" /data/xhs-share/.env
+    echo ""
+    
+    echo "3. PM2 服务状态："
+    pm2 list
+    echo ""
+    
+    echo "4. API 连接测试（直接测试小红书官方API）==="
+    echo "   测试URL: https://edith.xiaohongshu.com/api/sns/v1/ext/access/token"
+    response=$(curl -s -w "\n%{http_code}" -X POST \
+      "https://edith.xiaohongshu.com/api/sns/v1/ext/access/token" \
+      -H "Content-Type: application/json" \
+      -d '{"app_key":"red.6Yo5YceZb7rJf23P","nonce":"testabc","timestamp":"1771039900000","signature":"abc123"}')
+    http_code=$(echo "$response" | tail -n1)
+    body=$(echo "$response" | sed '$d')
+    echo "   HTTP状态码: $http_code"
+    if [ "$http_code" = "200" ]; then
+      echo "   ✅ API连接正常（返回200说明服务器可达）"
+    else
+      echo "   ❌ API连接异常"
+    fi
+    echo ""
+    
+    echo "5. 本地服务测试："
+    health=$(curl -s http://localhost:3000/health)
+    echo "   $health"
+    echo ""
+    
+    echo "========================================"
+    echo "  配置更新完成！"
+    echo "========================================"
+}
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

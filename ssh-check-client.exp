@@ -1,0 +1,13 @@
+#!/usr/bin/expect -f
+set timeout 20
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 {
+    echo "=== 检查 index-share.html 内容 ==="
+    head -200 /data/xhs-share/client/index-share.html
+}
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

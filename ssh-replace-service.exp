@@ -1,0 +1,10 @@
+#!/usr/bin/expect -f
+set timeout 60
+spawn scp -o StrictHostKeyChecking=no /Users/macbook/softdata/小红书分享发布系统/dist/services/xiaohongshu.service.js root@39.102.56.249:/data/xhs-share/dist/services/xiaohongshu.service.js
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

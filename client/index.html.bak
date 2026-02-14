@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小红书分享发布系统</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      color: #333;
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 32px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 40px;
+      font-size: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+      font-family: inherit;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 20px;
+    }
+
+    .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .radio-item input[type="radio"] {
+      cursor: pointer;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .status {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 14px;
+      display: none;
+    }
+
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .status.loading {
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeaa7;
+    }
+
+    .info-box {
+      background: #e7f3ff;
+      border: 1px solid #b3d9ff;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 30px;
+      font-size: 14px;
+      color: #004085;
+    }
+
+    .info-box h3 {
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: #999;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📱 小红书分享发布系统</h1>
+    <p class="subtitle">填写信息后点击按钮，即可唤起小红书 App 发布笔记</p>
+
+    <div class="info-box">
+      <h3>ℹ️ 使用说明</h3>
+      <p>1. 请在手机上使用此页面（或在浏览器中开启移动端模式）</p>
+      <p>2. 确保已安装小红书 App</p>
+      <p>3. 图片和视频必须是服务器地址，不支持本地文件</p>
+    </div>
+
+    <form id="shareForm">
+      <!-- 笔记类型 -->
+      <div class="form-group">
+        <label>笔记类型 *</label>
+        <div class="radio-group">
+          <label class="radio-item">
+            <input type="radio" name="type" value="normal" checked>
+            图文笔记
+          </label>
+          <label class="radio-item">
+            <input type="radio" name="type" value="video">
+            视频笔记
+          </label>
+        </div>
+      </div>
+
+      <!-- 标题 -->
+      <div class="form-group">
+        <label for="title">标题</label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          placeholder="请输入笔记标题（可选）"
+        >
+      </div>
+
+      <!-- 正文 -->
+      <div class="form-group">
+        <label for="content">正文内容</label>
+        <textarea
+          id="content"
+          name="content"
+          placeholder="请输入笔记正文内容（可选）"
+        ></textarea>
+      </div>
+
+      <!-- 图片地址（图文笔记） -->
+      <div class="form-group" id="imagesGroup">
+        <label for="images">图片地址（图文笔记必填）</label>
+        <input
+          type="text"
+          id="images"
+          name="images"
+          placeholder="请输入图片URL，多个地址用逗号分隔"
+        >
+        <div class="helper-text">示例：https://example.com/image1.jpg,https://example.com/image2.jpg</div>
+      </div>
+
+      <!-- 视频地址（视频笔记） -->
+      <div class="form-group hidden" id="videoGroup">
+        <label for="video">视频地址（视频笔记必填）</label>
+        <input
+          type="text"
+          id="video"
+          name="video"
+          placeholder="请输入视频URL"
+        >
+      </div>
+
+      <!-- 视频封面（视频笔记） -->
+      <div class="form-group hidden" id="coverGroup">
+        <label for="cover">视频封面图</label>
+        <input
+          type="text"
+          id="cover"
+          name="cover"
+          placeholder="请输入封面图URL"
+        >
+      </div>
+
+      <button type="submit" id="submitBtn">
+        📤 分享到小红书
+      </button>
+    </form>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <!-- 引入小红书 JS SDK -->
+  <script src="https://fe-static.xhscdn.com/biz-static/goten/xhs-1.0.1.js"></script>
+
+  <script>
+    const form = document.getElementById('shareForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusDiv = document.getElementById('status');
+
+    // 笔记类型切换
+    const typeRadios = document.querySelectorAll('input[name="type"]');
+    const imagesGroup = document.getElementById('imagesGroup');
+    const videoGroup = document.getElementById('videoGroup');
+    const coverGroup = document.getElementById('coverGroup');
+
+    typeRadios.forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        if (e.target.value === 'normal') {
+          imagesGroup.classList.remove('hidden');
+          videoGroup.classList.add('hidden');
+          coverGroup.classList.add('hidden');
+        } else {
+          imagesGroup.classList.add('hidden');
+          videoGroup.classList.remove('hidden');
+          coverGroup.classList.remove('hidden');
+        }
+      });
+    });
+
+    // 解析 URL 参数并自动填充表单
+    function parseUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+
+      const type = params.get('type');
+      const title = params.get('title');
+      const content = params.get('content');
+      const images = params.get('images');
+      const video = params.get('video');
+      const cover = params.get('cover');
+
+      // 填充表单
+      if (type) {
+        const radio = document.querySelector(`input[name="type"][value="${type}"]`);
+        if (radio) {
+          radio.checked = true;
+          // 触发 change 事件来切换显示/隐藏字段
+          radio.dispatchEvent(new Event('change'));
+        }
+      }
+
+      if (title) document.getElementById('title').value = title;
+      if (content) document.getElementById('content').value = content;
+      if (images) document.getElementById('images').value = images;
+      if (video) document.getElementById('video').value = video;
+      if (cover) document.getElementById('cover').value = cover;
+
+      // 如果有 URL 参数，显示提示
+      if (title || content || images || video) {
+        showStatus('已自动填充测试内容，点击"分享到小红书"按钮即可测试', 'loading');
+        setTimeout(hideStatus, 3000);
+      }
+    }
+
+    // 页面加载时解析 URL 参数
+    parseUrlParams();
+
+    // 显示状态信息
+    function showStatus(message, type = 'loading') {
+      statusDiv.textContent = message;
+      statusDiv.className = `status ${type}`;
+      statusDiv.style.display = 'block';
+    }
+
+    // 隐藏状态信息
+    function hideStatus() {
+      statusDiv.style.display = 'none';
+    }
+
+    // 表单提交
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(form);
+      const type = formData.get('type');
+      const title = formData.get('title');
+      const content = formData.get('content');
+      const images = formData.get('images');
+      const video = formData.get('video');
+      const cover = formData.get('cover');
+
+      // 验证必填项
+      if (type === 'normal' && !images) {
+        showStatus('请输入图片地址', 'error');
+        return;
+      }
+
+      if (type === 'video' && !video) {
+        showStatus('请输入视频地址', 'error');
+        return;
+      }
+
+      try {
+        submitBtn.disabled = true;
+        showStatus('正在生成签名...', 'loading');
+
+        // 请求后端获取签名
+        const response = await fetch('/api/xhs/signature');
+        const result = await response.json();
+
+        if (!result.success) {
+          throw new Error(result.message || '获取签名失败');
+        }
+
+        const { appKey, nonce, timestamp, signature } = result.data;
+
+        showStatus('正在唤起小红书...', 'loading');
+
+        // 构建分享配置
+        const shareConfig = {
+          shareInfo: {
+            type: type,
+          },
+          verifyConfig: {
+            appKey,
+            nonce,
+            timestamp,
+            signature,
+          },
+          fail: (error) => {
+            console.error('分享失败:', error);
+            showStatus(`分享失败: ${JSON.stringify(error)}`, 'error');
+            submitBtn.disabled = false;
+          },
+        };
+
+        // 添加可选字段
+        if (title) shareConfig.shareInfo.title = title;
+        if (content) shareConfig.shareInfo.content = content;
+
+        if (type === 'normal') {
+          shareConfig.shareInfo.images = images.split(',').map(url => url.trim());
+        } else {
+          shareConfig.shareInfo.video = video;
+          if (cover) shareConfig.shareInfo.cover = cover;
+        }
+
+        // 调用小红书 JS SDK
+        if (typeof xhs !== 'undefined' && xhs.share) {
+          xhs.share(shareConfig);
+        } else {
+          throw new Error('小红书 JS SDK 未加载，请在移动端环境中使用');
+        }
+
+      } catch (error) {
+        console.error('错误:', error);
+        showStatus(`错误: ${error.message}`, 'error');
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

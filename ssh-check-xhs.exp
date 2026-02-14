@@ -1,0 +1,25 @@
+#!/usr/bin/expect -f
+set timeout 15
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 {
+    echo "=== 小红书项目路径 ==="
+    ls -la /data/xhs-share/
+    echo ""
+    echo "=== .env 配置文件 ==="
+    cat /data/xhs-share/.env
+    echo ""
+    echo "=== package.json ==="
+    cat /data/xhs-share/package.json
+    echo ""
+    echo "=== PM2 进程状态 ==="
+    pm2 list
+    echo ""
+    echo "=== PM2 日志（最近50行）==="
+    pm2 logs xhs-share --lines 50 --nostream
+}
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

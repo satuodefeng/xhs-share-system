@@ -1,0 +1,10 @@
+#!/usr/bin/expect -f
+set timeout 30
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 "pm2 restart xhs-share && sleep 4 && echo '=== 测试API签名 ===' && curl -s http://localhost:3000/api/xhs/signature | python3 -c 'import sys, json; data=json.load(sys.stdin); print(\"参数名:\", data[\"data\"][\"appKey\"], data[\"data\"][\"nonce\"], data[\"data\"][\"timestamp\"]); print(\"签名:\", data[\"data\"][\"signature\"][0:10]); print(\"access_token:\", data[\"data\"][\"access_token\"][0:10])'"
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

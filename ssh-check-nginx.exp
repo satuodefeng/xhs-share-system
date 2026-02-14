@@ -1,0 +1,22 @@
+#!/usr/bin/expect -f
+set timeout 15
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 {
+    echo "=== 检查 Nginx 配置 ==="
+    cat /etc/nginx/nginx.conf 2>/dev/null | grep -A 10 "server {" | head -30
+    echo ""
+    echo "=== 检查 Nginx 监听的端口 ==="
+    netstat -tlnp 2>/dev/null | grep nginx || ss -tlnp 2>/dev/null | grep nginx
+    echo ""
+    echo "=== 测试通过 Nginx 访问 ==="
+    curl -s -I http://localhost/ 2>/dev/null | head -5
+    echo ""
+    echo "=== 检查域名解析 ==="
+    hostname -I
+}
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

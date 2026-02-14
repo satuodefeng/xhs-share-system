@@ -1,0 +1,13 @@
+#!/usr/bin/expect -f
+set timeout 20
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 {
+    echo "=== 检查服务器端路由文件 ==="
+    cat /data/xhs-share/src/routes/xiaohongshu.routes.ts | grep -E "router.get|router.post"
+}
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

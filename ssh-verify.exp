@@ -1,0 +1,22 @@
+#!/usr/bin/expect -f
+set timeout 15
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 {
+    echo "=== 最终验证：.env 配置 ==="
+    cat /data/xhs-share/.env
+    echo ""
+    echo "=== 检查备份文件 ==="
+    ls -la /data/xhs-share/.env.backup* 2>/dev/null
+    echo ""
+    echo "=== PM2 进程详情 ==="
+    pm2 show xhs-share | grep -E "(restart|status|memory|cpu)"
+    echo ""
+    echo "=== 最新日志（最后10行）==="
+    pm2 logs xhs-share --lines 10 --nostream
+}
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

@@ -1,0 +1,10 @@
+#!/usr/bin/expect -f
+set timeout 20
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 "pm2 restart xhs-share && sleep 4 && curl -s http://localhost:3000/api/xhs/signature | python3 -c 'import sys, json; data=json.load(sys.stdin); print(json.dumps(data, indent=2, ensure_ascii=False))'"
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}

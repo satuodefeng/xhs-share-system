@@ -1,0 +1,19 @@
+#!/usr/bin/expect -f
+set timeout 20
+spawn ssh -o StrictHostKeyChecking=no root@39.102.56.249 {
+    echo "=== 1. 检查视频单选按钮 ==="
+    grep -n "video.*radio" /data/xhs-share/client/index-share.html
+    echo ""
+    echo "=== 2. 检查封面的form-group ==="
+    grep -B 2 -A 10 'coverGroup' /data/xhs-share/client/index-share.html | grep -v "hidden" | head -30
+    echo ""
+    echo "=== 3. 检查切换视频类型的代码 ==="
+    grep -A 5 "type.*===.*video" /data/xhs-share/client/index-share.html | head -20
+}
+expect {
+  "password:" {
+    send "5802661Li.\r"
+    expect eof
+  }
+  eof
+}
