@@ -19,15 +19,11 @@ export class SignatureUtil {
     const sortedKeys = Object.keys(params).sort();
 
     // Step 2: 拼接成 key1=value1&key2=value2 格式
-    // 注意：每对参数之间用 & 分隔，但第一个参数前不加 &
     const paramString = sortedKeys
-      .map((key, index) => {
-        const value = params[key];
-        return `${key}=${value}`;
-      })
+      .map((key) => `${key}=${params[key]}`)
       .join('&');
 
-    // Step 3: 在末尾加上密钥（官方Java示例：paramsString.append(secretKey)）
+    // Step 3: 在末尾加上密钥
     const stringToSign = paramString + secretKey;
 
     // Step 4: 使用 SHA-256 加密

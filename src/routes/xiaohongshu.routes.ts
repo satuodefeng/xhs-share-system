@@ -19,15 +19,6 @@ router.get('/signature', async (req, res) => {
     const xhsService = getXhsService();
     const signatureData = await xhsService.generateJsSdkSignature();
 
-    // 添加详细日志
-    console.log('=== 签名生成详情 ===');
-    console.log('appKey:', signatureData.appKey);
-    console.log('nonce:', signatureData.nonce);
-    console.log('timestamp:', signatureData.timestamp);
-    console.log('signature:', signatureData.signature);
-    console.log('access_token:', signatureData.access_token);
-    console.log('==================');
-
     res.json({
       success: true,
       data: signatureData,
